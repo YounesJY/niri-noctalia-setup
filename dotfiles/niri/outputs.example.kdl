@@ -1,0 +1,42 @@
+// Per-machine monitor configuration for niri.
+//
+// This file is NOT tracked in the repo: install.sh writes an
+// ~/.config/niri/outputs.kdl with the outputs it detects (empty blocks, which
+// means niri picks safe defaults), or you can copy this example and edit it.
+//
+// Find output names with:  niri msg outputs
+// Example from the original workstation (1366x768 laptop + 1080p external):
+
+output "eDP-1" {
+    mode "1366x768@59.999"
+
+    scale 1.0
+
+    transform "normal"
+    position x=50 y=87
+}
+output "HDMI-A-1" {
+    mode "1920x1080@60.000"
+
+    scale 1.0
+
+    transform "normal"
+    position x=1416 y=0
+}
+
+// High-refresh desktop monitors:
+//output "DP-3" {
+//    mode "3840x2160@240"
+//    scale 2
+//    transform "normal"
+//    variable-refresh-rate on-demand=true
+//    position x=0 y=0
+//}
+
+//output "DP-2" {
+//    mode "2560x1440@240"
+//    scale 1
+//    transform "normal"
+//    variable-refresh-rate on-demand=true
+//    position x=1920 y=0
+//}

@@ -1,0 +1,7 @@
+# Pinned upstream versions for downloadable assets (scripts/assets.sh).
+# Update these when bumping an asset; see docs/packages.md.
+nerd_fonts_jetbrains_mono=https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
+lilex=https://github.com/mishamyrt/Lilex/releases/download/2.630/Lilex.zip
+oreo_cursors=https://github.com/milkmadedev/oreo-cursors-compiled/archive/refs/heads/main.tar.gz
+kora=https://github.com/bikass/kora/archive/refs/tags/v2.0.6.tar.gz
+rami=vendored:assets/rami-icons.tar.gz

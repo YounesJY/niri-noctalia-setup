@@ -11,7 +11,7 @@ sudo apt update
 sudo apt upgrade
 ```
 
-The repository is generated from tagged releases (currently `1.7.1-1~bpo13+1`
+The repository is generated from tagged releases (currently `1.7.2-2~bpo13+1`
 for the trixie-backports suite). New releases appear there and `apt` will offer
 them. You do not need to rebuild or re-add the repo.
 
@@ -21,7 +21,7 @@ them. You do not need to rebuild or re-add the repo.
 
 The wildcard pin (`Pin-Priority: 100`) keeps the Noctalia repo from supplying
 any other package. In particular, Pika's `noctalia` shell package (priority 450)
-is never replaced by the repo's `noctalia 5.6.0-1+deb13u1`.
+is never replaced by the repo's `noctalia 5.8.0-2+deb13u1`.
 
 ### Check what will happen
 
@@ -46,7 +46,7 @@ A greeter update does not rewrite `greeter.toml` or `sync.toml`.
 ### If PikaOS packages the greeter later
 
 A Pika build would use a `-101pikaN` suffix, which sorts higher than
-`1.7.1-1~bpo13+1`. If Pika starts shipping `noctalia-greeter`, `apt` will
+`1.7.2-2~bpo13+1`. If Pika starts shipping `noctalia-greeter`, `apt` will
 prefer the Pika package (or you can install it explicitly), and you can then
 retire the third-party repo:
 
@@ -97,7 +97,7 @@ noctalia msg greeter-sync
 `auto_sync` only arms future changes (wallpaper, palette, theme mode, shell
 font); it does not sync immediately. Corner-radius-only changes also need an
 explicit `greeter-sync`. The UI is under **Settings → Lock Screen → Noctalia
-Greeter** in Noctalia 5.6.0 (some docs still call it **Settings → Security**).
+Greeter** in Noctalia 5.8.0 (some docs still call it **Settings → Security**).
 The page and the IPC command only exist while the greeter helper is installed.
 
 The synced result lands in `/var/lib/noctalia-greeter/sync.toml`. Because
@@ -114,14 +114,14 @@ the login screen uses.
   before relying on Auto-Sync.
 - The greeter's copy of JetBrainsMono Nerd Font lives in
   `/usr/share/fonts/truetype/JetBrainsMono`. If you update the font in
-  `~/.local/share/fonts`, re-run `install.sh` (or copy the base
+  `~/.local/share/fonts`, re-run `scripts/greeter/install.sh` (or copy the base
   `JetBrainsMonoNerdFont-*.ttf` files again) and run `sudo fc-cache -f`.
 - The cursor theme is likewise a system copy in `/usr/share/icons`. If you
-  change the Oreo theme in your home, re-run `install.sh` to refresh it.
+  change the Oreo theme in your home, re-run `scripts/greeter/install.sh` to refresh it.
 
 ## Backups
 
-Every `install.sh` run writes to
+Every `scripts/greeter/install.sh` run writes to
 `/var/backups/noctalia-greeter-setup/<timestamp>/`:
 
 - `system-state.txt` — DM link, default DM, versions
@@ -134,7 +134,7 @@ Prune old backups as needed; they are small.
 
 ## Re-running the installer
 
-`sudo bash install.sh` is idempotent, but it **rewrites** `greeter.toml` with the
+`sudo bash scripts/greeter/install.sh` is idempotent, but it **rewrites** `greeter.toml` with the
 managed session/cursor values. It backs up the previous file first. If you have
 hand-edited the config, copy your changes back after the run.
 
@@ -143,7 +143,7 @@ hand-edited the config, copy your changes back after the run.
 Only after switching back to GDM:
 
 ```bash
-sudo bash rollback.sh
+sudo bash scripts/greeter/rollback.sh
 sudo reboot
 # after confirming GDM works:
 sudo apt-get remove --purge noctalia-greeter greetd

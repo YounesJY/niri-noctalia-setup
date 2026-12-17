@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Enable Noctalia's "Auto-Sync Greeter" and trigger the first sync.
 # Run as your normal desktop user (no sudo needed):
-#   bash ./enable-autosync.sh
+#   bash scripts/greeter/enable-autosync.sh
 #
 # Noctalia v5 stores this in ~/.local/state/noctalia/settings.toml as:
 #   [shell.greeter_sync]
@@ -11,7 +11,7 @@ set -euo pipefail
 command -v noctalia >/dev/null || { echo "noctalia not found" >&2; exit 1; }
 
 if [[ ! -x /usr/bin/noctalia-greeter-apply-appearance ]]; then
-  echo "Noctalia Greeter is not installed yet. Run install.sh first." >&2
+  echo "Noctalia Greeter is not installed yet. Run scripts/greeter/install.sh first." >&2
   exit 1
 fi
 

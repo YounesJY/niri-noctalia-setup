@@ -11,11 +11,11 @@ until reboot.
 | Package | Version | Source |
 |---|---|---|
 | `greetd` | `0.10.3-7` | PikaOS (`pika/nest`) |
-| `noctalia-greeter` | `1.7.1-1~bpo13+1` | Noctalia APT repo, `trixie-backports` |
-| `fonts-noctalia-tabler` | `5.6.0-1+deb13u1` | Noctalia APT repo, `trixie` |
+| `noctalia-greeter` | `1.7.2-2~bpo13+1` | Noctalia APT repo, `trixie-backports` |
+| `fonts-noctalia-tabler` | `5.8.0-2+deb13u1` | Noctalia APT repo, `trixie` |
 | `libwlroots-0.20` | `0.20.2-1` | PikaOS |
 | `libjxl0.11` | `0.11.2-5.1` | PikaOS (already installed) |
-| `noctalia` | `5.6.0-101pika1` | PikaOS (must not be replaced) |
+| `noctalia` | `5.8.0-101pika1` | PikaOS (must not be replaced) |
 
 ## Why trixie-backports and not sid/unstable
 
@@ -46,7 +46,7 @@ specific pin at 990 lets `noctalia-greeter` and its font upgrade normally.
 
 ## Install script flow
 
-`install.sh` does the following, aborting on the safety gates:
+`scripts/greeter/install.sh` does the following, aborting on the safety gates:
 
 1. Records the current DM state and backs up `greeter.toml`/PAM if present to
    `/var/backups/noctalia-greeter-setup/<timestamp>/`.
@@ -107,7 +107,7 @@ sudo chmod 0750 /var/lib/noctalia-greeter
 ```
 
 Then add the cursor theme, system font, PAM keyring lines, and `greeter.toml`
-from `install.sh`. The cursor must be under `/usr/share/icons` and the font
+from `scripts/greeter/install.sh`. The cursor must be under `/usr/share/icons` and the font
 under `/usr/share/fonts`, because `_greetd` cannot read your home directory.
 
 ## First boot
@@ -120,7 +120,7 @@ under `/usr/share/fonts`, because `_greetd` cannot read your home directory.
    **Auto-Sync Greeter** enabled (some docs call this **Settings → Security**).
    From a terminal (no sudo):
    ```bash
-   bash ./enable-autosync.sh
+   bash scripts/greeter/enable-autosync.sh
    ```
    This sets `shell.greeter_sync.auto_sync = true` in
    `~/.local/state/noctalia/settings.toml` and requests a sync.
@@ -131,7 +131,7 @@ under `/usr/share/fonts`, because `_greetd` cannot read your home directory.
 ## Verification
 
 ```bash
-sudo bash verify.sh
+sudo bash scripts/greeter/verify.sh
 journalctl -u greetd -b | grep noctalia-greeter
 ```
 
@@ -142,10 +142,10 @@ display-manager -> /usr/lib/systemd/system/greetd.service
 default-x-display-manager: /usr/sbin/greetd
 greetd: enabled (or alias)
 gdm: disabled
-noctalia-greeter 1.7.1-1~bpo13+1
+noctalia-greeter 1.7.2-2~bpo13+1
 ```
 
 ## Recovery
 
-See `TROUBLESHOOTING.md` and `rollback.sh`. Keep `Ctrl+Alt+F2` in mind: getty
+See `TROUBLESHOOTING.md` and `scripts/greeter/rollback.sh`. Keep `Ctrl+Alt+F2` in mind: getty
 is still available on VTs 1–6.

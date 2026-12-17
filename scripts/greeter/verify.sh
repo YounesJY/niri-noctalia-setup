@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify the Noctalia Greeter install. Run as root so the state dir is readable:
-#   sudo bash verify.sh
+#   sudo bash scripts/greeter/verify.sh
 set -uo pipefail
 
 echo "== packages"

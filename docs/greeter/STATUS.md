@@ -11,9 +11,9 @@ Backup/log directory for this run:
 | Item | State |
 |---|---|
 | `greetd` | `0.10.3-7` (PikaOS), **enabled** |
-| `noctalia-greeter` | `1.7.1-1~bpo13+1` (Noctalia `trixie-backports`) |
-| `fonts-noctalia-tabler` | `5.6.0-1+deb13u1` (Noctalia `trixie`) |
-| `noctalia` shell | `5.6.0-101pika1` (PikaOS, **not replaced**) |
+| `noctalia-greeter` | `1.7.2-2~bpo13+1` (Noctalia `trixie-backports`) |
+| `fonts-noctalia-tabler` | `5.8.0-2+deb13u1` (Noctalia `trixie`) |
+| `noctalia` shell | `5.8.0-101pika1` (PikaOS, **not replaced**) |
 | `display-manager.service` | → `/usr/lib/systemd/system/greetd.service` |
 | `/etc/X11/default-display-manager` | `/usr/sbin/greetd` |
 | GDM | installed, **disabled** (rollback path) |
@@ -54,7 +54,7 @@ seeded before the reboot.
 ## After reboot
 
 ```bash
-sudo bash ./verify.sh
+sudo bash scripts/greeter/verify.sh
 journalctl -u greetd -b | grep noctalia-greeter
 ```
 
@@ -68,7 +68,7 @@ automatically; corner-radius-only changes need **Sync Now**
 From a TTY (`Ctrl+Alt+F2`):
 
 ```bash
-sudo bash ./rollback.sh
+sudo bash scripts/greeter/rollback.sh
 sudo reboot
 ```
 

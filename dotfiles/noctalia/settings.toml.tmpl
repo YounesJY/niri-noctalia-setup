@@ -1,0 +1,211 @@
+# Portable Noctalia v5 seed (sanitized by scripts/lib/sanitize_noctalia.py).
+# The home-directory placeholder is replaced with the target user's home by install.sh.
+
+config_version = 20
+
+[bar]
+order = [ "MainBar" ]
+
+    [bar.MainBar]
+    background_opacity = 0.0
+    capsule = true
+    center = [ "bar", "clock", "media", "mirror" ]
+    end = [ "group:g1", "group:g3", "volume", "brightness", "battery", "nightlight", "control-center", "session" ]
+    font_weight = 600
+    margin_edge = 2
+    margin_ends = 10
+    padding = 15
+    radius = 15
+    reserve_space = false
+    scale = 0.80000000447034836
+    shadow = false
+    smart_auto_hide = true
+    start = [ "workspaces", "group:g2" ]
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g1"
+        members = [ "tray", "clipboard", "notifications" ]
+        opacity = 1.0
+        padding = 6.0
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g2"
+        members = [ "cpu", "temp", "ram", "network_rx", "network_tx" ]
+        opacity = 1.0
+        padding = 6.0
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "on_primary"
+        id = "g3"
+        members = [ "network", "widget", "bluetooth" ]
+        opacity = 1.0
+        padding = 6.0
+
+[battery]
+warning_threshold = 35
+
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "bluetooth"
+
+[[control_center.shortcuts]]
+type = "caffeine"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "power_profile"
+
+[[control_center.shortcuts]]
+type = "noctalia/wallhaven:shortcut"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = []
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget]
+
+[dock]
+active_monitor_only = true
+concave_edge_corners = false
+cross_axis_padding = 0
+enabled = true
+layer = "overlay"
+main_axis_padding = 0
+margin_edge = 10
+reserve_space = false
+shadow = false
+show_dots = true
+smart_auto_hide = true
+
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 600.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 660.0
+
+[location]
+address = "Agadir, Morocco"
+
+[nightlight]
+enabled = true
+temperature_day = 4300
+temperature_night = 2700
+
+[plugin_settings."noctalia/wallhaven"]
+browser_placement = "floating"
+download_dir = "__HOME__/Pictures/Wallpapers"
+
+[plugin_settings."ycf/mawaqit"]
+city = "Agadir"
+country = "Morocco"
+method = "21"
+
+[plugins]
+auto_update = "official"
+enabled = [ "nightwatch75/file-search", "noctalia/wallhaven", "conqazht/share-wifi", "ycf/mawaqit" ]
+
+[shell]
+app_icon_color = "secondary"
+font_family = "JetBrainsMono NF SemiBold"
+lang = "en"
+panel_anchor_bar = "MainBar"
+password_style = "random"
+popup_shadows = false
+settings_show_advanced = false
+telemetry_enabled = true
+
+    [shell.greeter_sync]
+    auto_sync = true
+
+    [shell.launcher]
+    app_grid = true
+    category_icons_only = true
+    layout = "simple"
+
+        [shell.launcher.providers.session]
+        global = true
+
+        [shell.launcher.providers.windows]
+        global = true
+
+    [shell.panel]
+    control_center_placement = "floating"
+    list_item_background = true
+    session_placement = "floating"
+    shadow = false
+    transparency_mode = "soft"
+    wallpaper_placement = "floating"
+
+    [shell.screen_corners]
+    enabled = true
+    size = 30
+
+    [shell.screenshot]
+    confirm_region = true
+    region_dim_opacity = 0.669999985024333
+
+[theme]
+builtin = "Ayu"
+community_palette = "Oxocarbon"
+mode = "dark"
+source = "builtin"
+wallpaper_scheme = "soft"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "cava", "kitty", "niri", "qt", "gtk3", "gtk4" ]
+    enable_community_templates = false
+
+[widget.bar]
+dynamicIcon = true
+type = "ycf/mawaqit:bar"
+
+[widget.control-center]
+enabled = false
+
+[widget.media]
+hide_when_no_media = true
+
+[widget.mirror]
+enabled = false
+type = "elijaharch/wl-screen-mirror:mirror"
+
+[widget.widget]
+type = "conqazht/share-wifi:widget"
+
+[widget.workspaces]
+enabled = false

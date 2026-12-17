@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Revert to GDM. Run as root, preferably from a TTY (Ctrl+Alt+F2).
-#   sudo bash rollback.sh
+#   sudo bash scripts/greeter/rollback.sh
 # Then reboot.
 set -euo pipefail
 

@@ -3,7 +3,7 @@
 ## First response: get a TTY
 
 `Ctrl+Alt+F2` switches to a text console (getty is on VTs 1–6; greetd uses
-VT7). Log in as `unisjy`, then inspect logs or run `rollback.sh`.
+VT7). Log in as `unisjy`, then inspect logs or run `scripts/greeter/rollback.sh`.
 
 If the greeter appears but login fails, the TTY is still the fastest path.
 
@@ -100,7 +100,7 @@ noctalia-greeter passwordless-sync status unisjy
 ```
 
 2. In Noctalia: **Settings → Lock Screen → Noctalia Greeter → Sync Now**, then
-   enable **Auto-Sync Greeter** (Noctalia's own docs for 5.6.0 use Lock Screen;
+   enable **Auto-Sync Greeter** (Noctalia's own docs for 5.8.0 use Lock Screen;
    the greeter docs still say Security). Or use the CLI:
    ```bash
    noctalia msg config-set shell.greeter_sync.auto_sync true
@@ -139,7 +139,7 @@ sudo grep -A3 '\[cursor\]' /var/lib/noctalia-greeter/greeter.toml
 
 Expected: `theme = "oreo_spark_orange_cursors"`, `size = 24`. If the theme was
 missing at install time, the installer falls back to `Adwaita`; copy the Oreo
-theme and re-run `install.sh` (or edit the config).
+theme and re-run `scripts/greeter/install.sh` (or edit the config).
 
 The theme name is the directory name, case-sensitive — not the display name.
 
@@ -197,7 +197,7 @@ You can raise `[auth].request_timeout` in `greeter.toml` if needed.
 ## Recovering the previous setup
 
 ```bash
-sudo bash ./rollback.sh
+sudo bash scripts/greeter/rollback.sh
 sudo reboot
 ```
 
@@ -208,5 +208,5 @@ removed, so no packages need reinstalling.
 
 Use `Ctrl+Alt+F3`/`F4` as alternates. If the compositor has fully wedged the
 VT switch, reboot with the power button; the system will boot either into the
-greeter or (after `rollback.sh`) into GDM. Because the changes are file/package
+greeter or (after `scripts/greeter/rollback.sh`) into GDM. Because the changes are file/package
 based, a normal reboot recovers to one of the two display managers.

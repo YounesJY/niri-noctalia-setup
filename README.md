@@ -1,200 +1,176 @@
-# Noctalia Greeter on PikaOS 4 + niri
+# niri + Noctalia setup (PikaOS 4)
 
-Install and configure the [Noctalia Greeter](https://docs.noctalia.dev/greeter/)
-(greetd) as the login screen on **PikaOS 4** with the **niri** Wayland
-compositor and **Noctalia v5** as the shell.
+One-command, reproducible **minimal** desktop setup for **PikaOS 4** (Debian
+trixie base): the [niri](https://github.com/YaLTeR/niri) scrollable-tiling
+compositor with the [Noctalia v5](https://docs.noctalia.dev/) shell, plus the
+fonts, icon/cursor themes and app configs that make the whole desktop match.
 
-The installer keeps the change reversible: GDM stays installed and disabled,
-the Noctalia APT repository is pinned so it cannot replace PikaOS packages, and
-a one-command rollback restores GDM.
+Optionally it also installs the **Noctalia Greeter** (greetd) as the login
+screen — see [docs/greeter/](docs/greeter/) for that stack.
 
 ```bash
-git clone https://github.com/YounesJY/noctalia-greeter-setup.git
-cd noctalia-greeter-setup
-sudo bash install.sh
-sudo reboot
+git clone https://github.com/YounesJY/niri-noctalia-setup.git
+cd niri-noctalia-setup
+
+./install.sh --dry-run          # preview everything, change nothing
+./install.sh                    # packages + fonts/icons/cursor + dotfiles
+./install.sh --with-greeter     # ...and Noctalia Greeter as login screen
+
+# log out / reboot into niri, then:
+./scripts/apply-noctalia.sh     # apply Noctalia color templates + enable plugins
+./scripts/verify.sh
 ```
+
+No wallpapers are shipped: pick one in Noctalia after logging in. Until then
+the shell uses the built-in **Ayu dark** palette.
 
 ## What you get
 
-- **Noctalia Greeter** on greetd/VT7, default session **Niri**
-- **Automatic appearance sync** from Noctalia: colour scheme, wallpaper,
-  output layout/scale, and shell font
-- **Your cursor theme** available to the greeter user
-- **GNOME Keyring auto-unlock** at login, matching GDM's behaviour
-- **GDM kept as a rollback path** — nothing is purged
-- Scripts for install, verification, rollback, and re-enabling sync
-
-## Tested on
-
-| Item | Value |
+| Piece | What's configured |
 |---|---|
-| OS | PikaOS 4 "nest" (Debian sid base) |
-| Kernel | `7.3.5-pikaos` |
-| Desktop | Wayland, niri |
-| Shell | Noctalia v5 (`noctalia 5.6.0-101pika1`, Pika build) |
-| Greeter | `noctalia-greeter 1.7.1-1~bpo13+1` |
-| Display | Intel Skylake-U / i915, single `eDP-1`, 1366×768 |
-| Secure Boot | Disabled |
-| Disk | ext4, no LUKS |
+| **niri** | Scrollable tiling, `Mod+D` overview, `Mod+W` tabbed columns, consume/expel windows, screenshots, hot corner, focus-follows-mouse, per-output config in a separate `outputs.kdl` |
+| **Noctalia v5** | Bar capsule groups, dock, idle/lock, nightlight, control center shortcuts, icon color, wallpaper-derived palette (`wallpaper` / `faithful` or `soft`) once a wallpaper is picked; fallback `builtin` / `Ayu` |
+| **Noctalia plugins** | `nightwatch75/file-search`, `noctalia/wallhaven`, `conqazht/share-wifi`, `ycf/mawaqit` (installed from the plugin store by Noctalia) |
+| **GTK 3 / 4** | `adw-gtk3-dark`, `noctalia.css` imported after `gtk-persistant.css`, dark preference, `JetBrainsMono Nerd Font Semi-Bold 10` |
+| **Qt 6** | `qt6ct` with Noctalia's generated color scheme, `kora` icon theme, `Oxygen` style, forced Wayland DPI |
+| **kitty** | `Lilex` 15pt, 0.6 opacity + blur, Noctalia color theme |
+| **Extras** | `fuzzel` (Noctalia theme), `wlogout` (uses `noctalia-lock`), `btop` and `cava` (Noctalia themes), `nwg-look` / `xsettingsd` / `~/.gtkrc-2.0` |
+| **Fonts** | JetBrainsMono Nerd Font (shell, GTK, greeter source) and Lilex (kitty) |
+| **Icons / cursor** | GTK4: **rami**, Qt: **kora**, GTK3: **Adwaita** (kept as-is on purpose), cursor: **oreo_spark_orange_cursors** everywhere |
+| **Greeter** (optional) | greetd + Noctalia Greeter on VT7, GDM kept disabled as rollback, GNOME Keyring unlock, appearance auto-sync — see [docs/greeter/](docs/greeter/) |
 
-It should work on similar Debian/Ubuntu + greetd + Wayland setups, but the
-package pin and the `libjxl` notes are specific to PikaOS 4.
+## Requirements
 
-## Why trixie-backports (and not sid)
-
-PikaOS 4 is Debian **sid** based, but it ships `libjxl0.11`. The Noctalia
-**unstable/sid** build of `noctalia-greeter` requires `libjxl0.13`, so it cannot
-install. The **trixie-backports** build uses `libjxl0.11` and
-`libwlroots-0.20`, both available on PikaOS.
-
-The script adds this APT source:
-
-```
-/etc/apt/sources.list.d/noctalia-trixie.sources   # trixie/ + trixie-backports/
-```
-
-and this pin:
-
-```
-Package: noctalia-greeter noctalia-greeter-dbgsym fonts-noctalia-tabler
-Pin: origin pkg.noctalia.dev
-Pin-Priority: 990
-
-Package: *
-Pin: origin pkg.noctalia.dev
-Pin-Priority: 100
-```
-
-PikaOS pins its own repo at **450**. Without the wildcard pin at 100, the
-Noctalia repo (default 500) could replace PikaOS's `noctalia` shell package.
-The specific pin at 990 lets the greeter and its font upgrade normally.
-
-## What the installer does
-
-1. Backs up the current display-manager state to
-   `/var/backups/noctalia-greeter-setup/<timestamp>/`.
-2. Adds the Noctalia APT repo and the pin above.
-3. **Gates** on package policy: `noctalia` must stay on the Pika build, the
-   greeter must be the `~bpo13` build, and the APT simulation must not remove or
-   downgrade anything.
-4. Disables GDM (does **not** stop it, so the live session survives) and lets
-   greetd own the `display-manager.service` alias.
-5. Installs `noctalia-greeter`, points `/etc/X11/default-display-manager` at
-   `/usr/sbin/greetd`, and enables `greetd.service`.
-6. Initialises `/var/lib/noctalia-greeter` for the `_greetd` user.
-7. Copies the cursor theme to `/usr/share/icons` and the base JetBrainsMono
-   Nerd Font family to `/usr/share/fonts/truetype/JetBrainsMono`, because
-   `_greetd` cannot read your home directory.
-8. Writes `greeter.toml` (default session + cursor) with **no pinned colour
-   scheme**, so Noctalia Sync owns the palette.
-9. Adds `pam_gnome_keyring` auth/session lines to `/etc/pam.d/greetd`.
-10. Enables passwordless appearance sync for your user.
-
-If any step fails before the new boot path is complete, an `ERR` trap restores
-the GDM `display-manager.service` link automatically.
-
-## Appearance sync
-
-Noctalia v5 stores overrides in `~/.local/state/noctalia/settings.toml`:
-
-```toml
-[shell.greeter_sync]
-auto_sync = true
-```
-
-Enable it from **Settings → Lock Screen → Noctalia Greeter** (some docs say
-**Settings → Security**) or from a terminal:
-
-```bash
-noctalia msg config-set shell.greeter_sync.auto_sync true
-noctalia msg config-get shell.greeter_sync.auto_sync
-noctalia msg greeter-sync          # seed it now
-```
-
-The synced result lands in `/var/lib/noctalia-greeter/sync.toml` (palette,
-wallpapers, output scale/transform). A hand-written `greeter.toml` still wins
-for keys it defines, which is why the installer deliberately leaves
-`[appearance].scheme` out.
-
-`auto_sync` reacts to wallpaper, palette, theme-mode, and font changes.
-Corner-radius-only changes need an explicit `noctalia msg greeter-sync`.
-
-If `greeter-sync` returns `unknown command`, the shell was started before the
-greeter was installed — log out/in or restart the `noctalia` process.
-
-## Updates
-
-`noctalia-greeter` and `fonts-noctalia-tabler` update through normal APT:
-
-```bash
-sudo apt update && sudo apt upgrade
-apt-cache policy noctalia noctalia-greeter   # sanity check
-```
-
-The pin keeps PikaOS's `noctalia` shell package in place. If PikaOS ever ships
-its own greeter build (`-101pikaN`), APT will prefer it and you can retire the
-third-party repo.
-
-After a greeter update, reboot — or restart greetd **from a TTY**, never from
-the live niri session.
-
-## Verify
-
-```bash
-sudo bash verify.sh
-journalctl -u greetd -b | grep noctalia-greeter
-```
-
-Expected:
-
-```
-display-manager -> /usr/lib/systemd/system/greetd.service
-default-x-display-manager: /usr/sbin/greetd
-greetd: enabled
-gdm: disabled
-noctalia-greeter 1.7.1-1~bpo13+1
-```
-
-## Rollback to GDM
-
-From a TTY (`Ctrl+Alt+F2`) if the greeter misbehaves:
-
-```bash
-sudo bash rollback.sh
-sudo reboot
-```
-
-GDM was never removed, so no packages need reinstalling.
+- **PikaOS 4** (Debian trixie base, `/etc/os-release` `ID=pika`) with the PikaOS
+  PPA (`ppa.pika-os.com`) configured, which is where `niri` and `noctalia` come
+  from. Other distros are not supported by the installer (see
+  [docs/install.md](docs/install.md)).
+- A normal user with `sudo`; network access for packages and downloadable
+  assets.
+- Run `./install.sh` as **your user**, not root. `sudo` is used internally only
+  where needed.
 
 ## Repository layout
 
-| File | Purpose |
+```
+install.sh                 # orchestrator (see --help)
+dotfiles/                  # symlinked into ~/.config (and ~/.icons) — edit here
+  niri/                    # config.kdl + outputs.example.kdl (per-machine outputs NOT tracked)
+  kitty/  gtk-3.0/  gtk-4.0/  qt6ct/  xsettingsd/  nwg-look/  wlogout/  fuzzel/  btop/  cava/
+  noctalia/                # settings.toml.tmpl (sanitized seed), colors.json, colorschemes/
+  home/                    # ~/.gtkrc-2.0, ~/.icons/default/index.theme
+assets/                    # vendored rami-icons.tar.gz (no stable upstream found)
+scripts/                   # install steps, verify, snapshot, uninstall
+  greeter/                 # Noctalia Greeter install / verify / rollback / auto-sync
+docs/                      # install, theming, keybindings, packages, troubleshooting
+  greeter/                 # greeter docs (INSTALL, MAINTENANCE, STATUS, TROUBLESHOOTING)
+packages/pikaos.lock       # apt packages + versions captured on the original machine
+versions.lock              # pinned download URLs for fonts / cursor / icons
+```
+
+## Installer options
+
+| Flag | Effect |
 |---|---|
-| `AGENTS.md` | Machine facts, hard rules, paths, verification, recovery |
-| `STATUS.md` | As-built record of the reference installation |
-| `INSTALL.md` | Package logic and install details |
-| `MAINTENANCE.md` | Updates, pins, repo lifecycle, font/cursor refresh |
-| `TROUBLESHOOTING.md` | Logs, blank screen, keyring, sync, cursor, font |
-| `install.sh` | Idempotent root installer |
-| `verify.sh` | Post-install checks |
-| `rollback.sh` | Restore GDM |
-| `enable-autosync.sh` | Enable Auto-Sync and trigger a sync |
+| `--dry-run` | Print every action; change nothing |
+| `--no-packages` | Skip apt |
+| `--no-assets` | Skip font / icon / cursor downloads |
+| `--with-greeter` | Also run `scripts/greeter/install.sh` (via sudo) |
+| `--copy` | Copy dotfiles instead of symlinking |
+| `--force-seed-noctalia` | Replace an existing `~/.local/state/noctalia/settings.toml` (backed up) |
+| `--force-outputs` | Regenerate `~/.config/niri/outputs.kdl` |
+| `--force-assets` | Re-download/reinstall fonts, cursor, icons |
+| `--outputs auto\|none\|FILE` | How to build niri `outputs.kdl` (default: detect with `niri msg outputs`) |
+| `--skip-plugins` | Don't try to enable Noctalia plugins live |
 
-Backups and command logs go to
-`/var/backups/noctalia-greeter-setup/<timestamp>/`.
+Every overwritten file is backed up first under
+`~/.local/state/niri-noctalia-setup/backups/<timestamp>/files/`.
 
-## Notes
+## How it works
 
-- Do **not** run `systemctl disable --now gdm` or start greetd from the live
-  niri session. Use a reboot or a TTY.
-- The greeter runs as `_greetd`; anything it should see (cursor, font,
-  wallpaper) must be system-wide or in `/var/lib/noctalia-greeter`.
-- The reference machine uses `unisjy` / `Niri`; adjust the session name in
-  `install.sh` if yours differs (`noctalia-greeter sessions` lists names).
-- `STATUS.md` and `AGENTS.md` intentionally contain machine-specific details
-  from the reference installation.
+1. **Packages** — installs the 44 packages in [packages/pikaos.lock](packages/pikaos.lock).
+2. **Assets** — downloads JetBrainsMono Nerd Font, Lilex, Oreo Spark Orange
+   cursors, Kora icons from URLs in [versions.lock](versions.lock); unpacks the
+   vendored Rami icons from `assets/`.
+3. **Dotfiles** — symlinks config files individually (never directories), so
+   generated files and unrelated app configs are untouched.
+4. **Noctalia seed** — writes `~/.local/state/noctalia/settings.toml` only if
+   absent, from the sanitized template (no monitor-specific lockscreen widget
+   placement, no avatar path, no wallpaper paths, `__HOME__` rendered).
+5. **Placeholders** — creates empty stubs for files Noctalia's template
+   processor normally generates (`niri/noctalia.kdl`, `kitty/themes/noctalia.conf`,
+   `fuzzel/themes/noctalia`, `btop/themes/noctalia.theme`, `cava/themes/noctalia`,
+   `qt6ct/colors/noctalia.conf`, `gtk-*/noctalia.css`) so nothing breaks before
+   the first apply.
+6. **niri outputs** — writes `~/.config/niri/outputs.kdl` from detected outputs
+   (empty per-output blocks = niri defaults) or from a file you pass.
+7. **Apply (live session only)** — reloads Noctalia, runs `templates-apply`,
+   enables the four plugins above if they are listed but disabled, and requests a
+   greeter sync if greeter auto-sync is on.
+8. **Verify** — `./scripts/verify.sh` checks files, `niri validate`, fonts,
+   icons, generated templates, gsettings, plugins.
+
+More detail: [docs/install.md](docs/install.md) ·
+[docs/theming.md](docs/theming.md) · [docs/keybindings.md](docs/keybindings.md) ·
+[docs/packages.md](docs/packages.md) · [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## Updating the repo from your live machine
+
+The repo is a snapshot of this machine. After you tweak your desktop, capture it
+back (sanitizing private data automatically):
+
+```bash
+./scripts/snapshot.sh          # copies live configs back into dotfiles/
+git diff                       # review
+git commit -am "Update rice" && git push
+```
+
+`snapshot.sh` re-renders `__HOME__` in templated files, re-sanitizes Noctalia
+settings, skips generated files, and warns if any home path leaked.
+`--with-rami` also refreshes the vendored Rami icons archive.
+
+## Removing / restoring
+
+```bash
+./scripts/uninstall.sh                         # remove symlinks pointing into this repo
+./scripts/uninstall.sh --restore <backup-dir>  # ...and restore files from a backup
+```
+
+Downloaded assets, seeded state, generated files and apt packages are left in
+place. Greeter rollback is separate: `sudo bash scripts/greeter/rollback.sh`
+(never from the live niri session; read the rules in [docs/greeter/](docs/greeter/) first).
+
+## Greeter
+
+The login-screen stack was the original content of this repo and lives on,
+unchanged in behavior, under [docs/greeter/](docs/greeter/) and
+`scripts/greeter/`:
+
+```bash
+sudo bash scripts/greeter/install.sh     # or: ./install.sh --with-greeter
+sudo bash scripts/greeter/verify.sh
+sudo bash scripts/greeter/rollback.sh    # from a TTY, restores GDM
+```
+
+Key facts: uses `noctalia-greeter` from the Noctalia `trixie-backports` repo
+(the sid build needs `libjxl0.13`, unavailable on PikaOS), pins the Noctalia
+repo below Pika's own, keeps GDM installed/disabled for rollback, and enables
+passwordless greeter appearance sync for your user.
+
+## Not included
+
+- **Wallpapers** (1.7 GB on the original machine) — add your own.
+- Browser profiles, SSH/GPG keys, `gh`/git credentials, `~/.config/opencode`,
+  shell history, `~/.local/state/noctalia/{state.toml,clipboard,notification_history*,wallhaven,patches}`,
+  plugin data/sources.
+- Noctalia plugin patches from the original machine (`mawaqit`/`wallhaven`
+  CPU-budget fixes) — optional, described in
+  [docs/troubleshooting.md](docs/troubleshooting.md).
+- `fish` config and autostart entries (machine-specific paths; add your own or
+  extend `dotfiles/` + `scripts/dotfiles.sh`).
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [LICENSE](LICENSE). Third-party assets keep their own licenses
+(JetBrainsMono Nerd Font: OFL; Lilex: OFL; Rami/Kora: see their upstream
+licenses; Oreo cursors: GPL, by varlesh).
